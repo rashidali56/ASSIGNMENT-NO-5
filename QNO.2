@@ -1,0 +1,116 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+
+using namespace std;
+
+struct Order
+{
+    int orderId;
+    string customerName;
+    int itemCount;
+    double pricePerItem;
+};
+
+double calculateTotal(int items, double price)
+{
+    return items * price;
+}
+
+int main()
+{
+    vector<Order> orders;
+
+    int n;
+    cout << "Enter number of orders:" << endl;
+    cin >> n;
+
+    for (int i = 0; i < n; i++)
+    {
+        Order o;
+
+        cout << "Enter Order ID:" << endl;
+        cin >> o.orderId;
+
+        cout << "Enter Customer Name:" << endl;
+        cin.ignore();
+        getline(cin, o.customerName);
+
+        cout << "Enter Number of Items:" << endl;
+        cin >> o.itemCount;
+
+        cout << "Enter Price Per Item:" << endl;
+        cin >> o.pricePerItem;
+
+        if (o.itemCount <= 0 || o.pricePerItem <= 0)
+        {
+            cout << "Invalid input. Values must be positive." << endl;
+            i--;
+        }
+        else
+        {
+            orders.push_back(o);
+        }
+    }
+
+    ofstream outFile("priority_orders.txt");
+
+    if (!outFile)
+    {
+        cout << "File could not be opened for writing." << endl;
+        return 0;
+    }
+
+    for (int i = 0; i < orders.size(); i++)
+    {
+        double totalAmount = calculateTotal(orders[i].itemCount, orders[i].pricePerItem);
+
+        if (totalAmount > 5000)
+        {
+            outFile << orders[i].orderId << endl;
+            outFile << orders[i].customerName << endl;
+            outFile << orders[i].itemCount << endl;
+            outFile << orders[i].pricePerItem << endl;
+            outFile << totalAmount << endl;
+        }
+    }
+
+    outFile.close();
+
+    ifstream inFile("priority_orders.txt");
+
+    if (!inFile)
+    {
+        cout << "File could not be opened for reading." << endl;
+        return 0;
+    }
+
+    cout << endl;
+    cout << "Priority Orders:" << endl;
+
+    int orderId;
+    string customerName;
+    int itemCount;
+    double pricePerItem;
+    double totalAmount;
+
+    while (inFile >> orderId)
+    {
+        inFile.ignore();
+        getline(inFile, customerName);
+        inFile >> itemCount;
+        inFile >> pricePerItem;
+        inFile >> totalAmount;
+
+        cout << "Order ID: " << orderId << endl;
+        cout << "Customer Name: " << customerName << endl;
+        cout << "Items: " << itemCount << endl;
+        cout << "Price Per Item: " << pricePerItem << endl;
+        cout << "Total Amount: " << totalAmount << endl;
+        cout << endl;
+    }
+
+    inFile.close();
+
+    return 0;
+}
