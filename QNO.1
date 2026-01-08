@@ -1,0 +1,96 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+
+using namespace std;
+
+struct Employee
+{
+    int id;
+    string name;
+    double monthlySalary;
+};
+
+int main()
+{
+    vector<Employee> employees;
+
+    int n;
+    double threshold;
+
+    cout << "Enter number of employees:" << endl;
+    cin >> n;
+
+    for (int i = 0; i < n; i++)
+    {
+        Employee emp;
+
+        cout << "Enter Employee ID:" << endl;
+        cin >> emp.id;
+
+        cout << "Enter Employee Name:" << endl;
+        cin.ignore();
+        getline(cin, emp.name);
+
+        cout << "Enter Monthly Salary:" << endl;
+        cin >> emp.monthlySalary;
+
+        employees.push_back(emp);
+    }
+
+    cout << "Enter yearly salary threshold:" << endl;
+    cin >> threshold;
+
+    ofstream outFile("high_salary.txt");
+
+    if (!outFile)
+    {
+        cout << "Error opening file for writing." << endl;
+        return 0;
+    }
+
+    for (int i = 0; i < employees.size(); i++)
+    {
+        double yearlySalary = employees[i].monthlySalary * 12;
+
+        if (yearlySalary > threshold)
+        {
+            outFile << employees[i].id << endl;
+            outFile << employees[i].name << endl;
+            outFile << yearlySalary << endl;
+        }
+    }
+
+    outFile.close();
+
+    ifstream inFile("high_salary.txt");
+
+    if (!inFile)
+    {
+        cout << "Error opening file for reading." << endl;
+        return 0;
+    }
+
+    cout << endl;
+    cout << "Employees with high yearly salary:" << endl;
+
+    int id;
+    string name;
+    double yearlySalary;
+
+    while (inFile >> id)
+    {
+        inFile.ignore();
+        getline(inFile, name);
+        inFile >> yearlySalary;
+
+        cout << "Employee ID: " << id << endl;
+        cout << "Name: " << name << endl;
+        cout << "Yearly Salary: " << yearlySalary << endl;
+        cout << endl;
+    }
+
+    inFile.close();
+
+    return 0;
+}
